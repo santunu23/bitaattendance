@@ -1,0 +1,71 @@
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-12 col-md-6 col-lg-5">
+      <div class="card shadow-sm border-0">
+        <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center py-3">
+          <div>
+            <h5 class="mb-0">Root User Login</h5>
+            <small class="text-light opacity-75">ইমেইল ও পাসওয়ার্ড দিয়ে লগিন করুন</small>
+          </div>
+          <span class="badge" [ngClass]="isOnline ? 'bg-success' : 'bg-secondary'">
+            {{ isOnline ? 'Online' : 'Offline' }}
+          </span>
+        </div>
+
+        <div class="card-body p-4">
+          <div class="alert alert-info py-2 small">
+            প্রথমবার লগিনের জন্য ইন্টারনেট সংযোগ প্রয়োজন। একবার লগিন হলে ইউজারনেম ফোনে স্টোর থাকবে এবং পরবর্তীতে অফলাইনেও কাজ করতে পারবেন।
+          </div>
+
+          <div *ngIf="successMessage" class="alert alert-success py-2 small">
+            {{ successMessage }}
+          </div>
+
+          <div *ngIf="errorMessage" class="alert alert-danger py-2 small">
+            {{ errorMessage }}
+          </div>
+
+          <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+            <div class="mb-3">
+              <label for="loginEmail" class="form-label fw-semibold">Email *</label>
+              <input
+                type="email"
+                id="loginEmail"
+                class="form-control"
+                formControlName="email"
+                placeholder="rootuser@example.com"
+                [class.is-invalid]="loginForm.get('email')?.invalid && loginForm.get('email')?.touched">
+              <div class="invalid-feedback">সঠিক ইমেইল দিন।</div>
+            </div>
+
+            <div class="mb-4">
+              <label for="loginPassword" class="form-label fw-semibold">Password *</label>
+              <input
+                type="password"
+                id="loginPassword"
+                class="form-control"
+                formControlName="password"
+                placeholder="পাসওয়ার্ড লিখুন"
+                [class.is-invalid]="loginForm.get('password')?.invalid && loginForm.get('password')?.touched">
+              <div class="invalid-feedback">পাসওয়ার্ড আবশ্যক।</div>
+            </div>
+
+            <div class="d-grid gap-2">
+              <button type="submit" class="btn btn-primary btn-lg" [disabled]="isSubmitting">
+                {{ isSubmitting ? 'Logging in...' : 'Login' }}
+              </button>
+
+              <button
+                *ngIf="activeUser"
+                type="button"
+                class="btn btn-outline-secondary btn-sm"
+                (click)="onLogout()">
+                Logout ({{ activeUser.username }})
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

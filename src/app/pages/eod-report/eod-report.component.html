@@ -1,0 +1,263 @@
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-12 col-lg-8">
+
+      <div *ngIf="!currentUser" class="alert alert-warning">
+        End of Day Report জমা দিতে আগে <a routerLink="/login" class="alert-link">Login</a> করুন।
+      </div>
+
+      <div *ngIf="currentUser" class="card shadow-sm border-0">
+        <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center py-3">
+          <div>
+            <h5 class="mb-0">End of Day Report</h5>
+            <small class="text-light opacity-75">
+              {{ currentUser.fullName }} • {{ currentUser.department }} • {{ currentUser.designation }}
+            </small>
+          </div>
+          <span class="badge" [ngClass]="isOnline ? 'bg-success' : 'bg-secondary'">
+            {{ isOnline ? 'Online' : 'Offline' }}
+          </span>
+        </div>
+
+        <div class="card-body p-4">
+          <!-- শর্ত যাচাই স্ট্যাটাস ব্যানার -->
+          <div *ngIf="!canSubmitEod" class="alert alert-warning small">
+            <div class="fw-semibold mb-1">End of Day Report আনলক করতে নিচের শর্তগুলো পূরণ করুন:</div>
+            <ul class="mb-2 ps-3">
+              <li>Check In: <strong>{{ hasCheckIn ? 'Completed' : 'Pending' }}</strong></li>
+              <li>Morning Report: <strong>{{ hasMorningReport ? 'Submitted' : 'Pending' }}</strong></li>
+              <li>Check Out: <strong>{{ hasCheckedOut ? 'Completed' : 'Pending' }}</strong></li>
+            </ul>
+            <a *ngIf="!hasCheckIn || !hasCheckedOut" routerLink="/attendance" class="btn btn-sm btn-dark me-2">
+              Go to Attendance
+            </a>
+            <a *ngIf="hasCheckIn && !hasMorningReport" routerLink="/morning-report" class="btn btn-sm btn-primary">
+              Go to Morning Report
+            </a>
+          </div>
+
+          <div *ngIf="canSubmitEod" class="alert alert-light border py-2 small mb-3">
+            <!-- <strong>Auto from IndexedDB:</strong> -->
+            Full Name, Department, Designation এবং Departure / Finish Time
+            <span *ngIf="finishTime">({{ finishTime | date:'hh:mm:ss a' }})</span>
+            সাবমিটের সময় স্বয়ংক্রিয়ভাবে সার্ভারে সিংক হবে।
+          </div>
+
+          <div *ngIf="successMessage" class="alert alert-success py-2 small">
+            {{ successMessage }}
+          </div>
+          <div *ngIf="errorMessage" class="alert alert-danger py-2 small">
+            {{ errorMessage }}
+          </div>
+
+          <form [formGroup]="eodForm" (ngSubmit)="onSubmit()">
+            <!-- 4) Where did you work today? -->
+            <div class="mb-3">
+              <label for="eodWorkLocation" class="form-label fw-semibold">Where did you work today? (আজ আপনি কোথায় আপনার কাজ শেষ করেছেন? *</label>
+              <select
+                id="eodWorkLocation"
+                class="form-select"
+                formControlName="workLocation"
+                [disabled]="!canSubmitEod"
+                [class.is-invalid]="eodForm.get('workLocation')?.invalid && eodForm.get('workLocation')?.touched">
+                <option value="" disabled selected>-- Select --</option>
+                <option *ngFor="let loc of workLocationOptions" [value]="loc">{{ loc }}</option>
+              </select>
+              <div class="invalid-feedback">আজ কোথায় কাজ করেছেন তা সিলেক্ট করুন।</div>
+            </div>
+
+            <!-- 6) Did you complete today's priorities? -->
+            <div class="mb-3">
+              <label for="prioritiesCompleted" class="form-label fw-semibold">Did you complete today's priorities? (আজকের নির্ধারিত প্রধান কাজগুলো কি আপনি শেষ করেছেন?) *</label>
+              <select
+                id="prioritiesCompleted"
+                class="form-select"
+                formControlName="prioritiesCompleted"
+                [disabled]="!canSubmitEod"
+                [class.is-invalid]="eodForm.get('prioritiesCompleted')?.invalid && eodForm.get('prioritiesCompleted')?.touched">
+                <option value="" disabled selected>-- Select --</option>
+                <option *ngFor="let opt of priorityCompletionOptions" [value]="opt">{{ opt }}</option>
+              </select>
+              <div class="invalid-feedback">এই অপশনটি সিলেক্ট করুন।</div>
+            </div>
+
+            <!-- 7) What did you complete today? -->
+            <div class="mb-3">
+              <label for="completedTasks" class="form-label fw-semibold">What did you complete today?(আজ আপনি কী কী কাজ শেষ করেছেন?) *</label>
+              <textarea
+                id="completedTasks"
+                rows="4"
+                class="form-control"
+                formControlName="completedTasks"
+                [disabled]="!canSubmitEod"
+                placeholder="i) task 1&#10;ii) task 2&#10;iii) task 3"
+                [class.is-invalid]="eodForm.get('completedTasks')?.invalid && eodForm.get('completedTasks')?.touched"></textarea>
+              <div class="invalid-feedback">আজ কী কী কাজ শেষ করেছেন তা লিখুন।</div>
+            </div>
+
+            <!-- 8) What was left incomplete, and why? -->
+            <div class="mb-3">
+              <label for="incompleteReason" class="form-label fw-semibold">What was left incomplete, and why?(কী কী কাজ অসম্পূর্ণ রয়ে গেছে, এবং কেন?) *</label>
+              <textarea
+                id="incompleteReason"
+                rows="3"
+                class="form-control"
+                formControlName="incompleteReason"
+                [disabled]="!canSubmitEod"
+                placeholder="কোন কাজগুলো বাকি রয়ে গেছে এবং কেন..."
+                [class.is-invalid]="eodForm.get('incompleteReason')?.invalid && eodForm.get('incompleteReason')?.touched"></textarea>
+              <div class="invalid-feedback">বাকি থাকা কাজের বিবরণ ও কারণ লিখুন।</div>
+            </div>
+
+            <!-- 9) Did you face any blockers or delays today? -->
+            <div class="mb-3">
+              <label for="facedBlockers" class="form-label fw-semibold">Did you face any blockers or delays today?(আজ আপনি কি কোনো বাধা বা বিলম্বের সম্মুখীন হয়েছেন?)*</label>
+              <select
+                id="facedBlockers"
+                class="form-select"
+                formControlName="facedBlockers"
+                [disabled]="!canSubmitEod"
+                [class.is-invalid]="eodForm.get('facedBlockers')?.invalid && eodForm.get('facedBlockers')?.touched">
+                <option value="" disabled selected>-- Select --</option>
+                <option *ngFor="let opt of yesNoOptions" [value]="opt">{{ opt }}</option>
+              </select>
+              <div class="invalid-feedback">এই অপশনটি সিলেক্ট করুন।</div>
+            </div>
+
+            <!-- 10) Any incident, accident, or safety/security concern today? -->
+            <div class="mb-3">
+              <label for="incidentOrSafetyConcern" class="form-label fw-semibold">Any incident, accident, or safety/security concern today?(আজ কি কোনো অনাকাঙ্ক্ষিত ঘটনা, দুর্ঘটনা বা নিরাপত্তা/সুরক্ষাজনিত উদ্বেগ রয়েছে?)*</label>
+              <select
+                id="incidentOrSafetyConcern"
+                class="form-select"
+                formControlName="incidentOrSafetyConcern"
+                [disabled]="!canSubmitEod"
+                [class.is-invalid]="eodForm.get('incidentOrSafetyConcern')?.invalid && eodForm.get('incidentOrSafetyConcern')?.touched">
+                <option value="" disabled selected>-- Select --</option>
+                <option *ngFor="let opt of yesNoOptions" [value]="opt">{{ opt }}</option>
+              </select>
+              <div class="invalid-feedback">এই অপশনটি সিলেক্ট করুন।</div>
+            </div>
+
+            <!-- 11) Main priorities for tomorrow -->
+            <div class="mb-3">
+              <label for="tomorrowPriorities" class="form-label fw-semibold">Main priorities for tomorrow (আগামী দিনের প্রধান কাজগুলো কী কী?) *</label>
+              <textarea
+                id="tomorrowPriorities"
+                rows="3"
+                class="form-control"
+                formControlName="tomorrowPriorities"
+                [disabled]="!canSubmitEod"
+                placeholder="আগামী দিনের প্রধান কাজগুলো লিখুন..."
+                [class.is-invalid]="eodForm.get('tomorrowPriorities')?.invalid && eodForm.get('tomorrowPriorities')?.touched"></textarea>
+              <div class="invalid-feedback">আগামী দিনের প্রধান কাজগুলো লিখুন।</div>
+            </div>
+
+            <!-- 12) Anything to hand over or flag for tomorrow? -->
+            <div class="mb-3">
+              <label for="handoverOrFlag" class="form-label fw-semibold">Anything to hand over or flag for tomorrow?(আগামী দিনের জন্য হস্তান্তর করার বা নজরে আনার মতো কিছু আছে কি?)
+                 *</label>
+              <select
+                id="handoverOrFlag"
+                class="form-select"
+                formControlName="handoverOrFlag"
+                [disabled]="!canSubmitEod"
+                [class.is-invalid]="eodForm.get('handoverOrFlag')?.invalid && eodForm.get('handoverOrFlag')?.touched">
+                <option value="" disabled selected>-- Select --</option>
+                <option *ngFor="let opt of yesNoOptions" [value]="opt">{{ opt }}</option>
+              </select>
+              <div class="invalid-feedback">এই অপশনটি সিলেক্ট করুন।</div>
+            </div>
+
+            <!-- 13) Anything else to share with your supervisor? -->
+<!-- 13) Anything else to share with your supervisor? -->
+            <div class="mb-3">
+              <label for="supervisorNote" class="form-label fw-semibold">Anything else to share with your supervisor?
+(optional)(সুপারভাইজারের সাথে শেয়ার করার মতো কোনো পয়েন্ট আছে কি?)
+              </label>
+              <textarea
+                id="supervisorNote"
+                rows="3"
+                class="form-control"
+                formControlName="supervisorNote"
+                [disabled]="!canSubmitEod"
+                placeholder="সুপারভাইজারের সাথে শেয়ার করার মতো আর কোনো বিষয় থাকলে লিখুন..."></textarea>
+            </div>
+
+            <!-- Add Picture (Auto-compressed <= ~400KB, max 500KB) -->
+            <div class="mb-4">
+              <label for="eodPhoto" class="form-label fw-semibold">Add Picture</label>
+              <div class="input-group">
+                <input
+                  #photoInput
+                  type="file"
+                  id="eodPhoto"
+                  accept="image/*"
+                  capture="environment"
+                  class="form-control"
+                  [disabled]="!canSubmitEod || isCompressingPhoto"
+                  (change)="onPhotoSelected($event)">
+                <button
+                  *ngIf="selectedPhoto"
+                  type="button"
+                  class="btn btn-outline-danger"
+                  (click)="clearSelectedPhoto(photoInput)">
+                  Remove
+                </button>
+              </div>
+              <small class="text-muted">
+                ছবি স্বয়ংক্রিয়ভাবে কম্প্রেস হয়ে ~400 KB (সর্বোচ্চ 500 KB)-এর নিচে রাখা হবে। 
+              </small>
+              <!-- অফলাইনে থাকলে IndexedDB-তে জমা থাকবে। -->
+
+              <div *ngIf="isCompressingPhoto" class="text-primary small mt-2">
+                ছবি কম্প্রেস করা হচ্ছে...
+              </div>
+
+              <div *ngIf="selectedPhoto" class="mt-3 p-2 border rounded bg-light d-flex align-items-center gap-3">
+                <img
+                  [src]="selectedPhoto.dataUrl"
+                  alt="EOD Preview"
+                  class="rounded border"
+                  style="width: 84px; height: 84px; object-fit: cover;">
+                <div class="small">
+                  <div class="fw-semibold text-break">{{ selectedPhoto.fileName }}</div>
+                  <div class="text-muted">Compressed Size: <strong>{{ selectedPhoto.sizeKb }} KB</strong></div>
+                  <span class="badge bg-secondary mt-1">Ready for Sync</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="d-grid">
+              <button
+                type="submit"
+                class="btn btn-primary btn-lg"
+                [disabled]="isSubmitting || !canSubmitEod">
+                {{ isSubmitting ? 'Submitting...' : 'Submit End of Day Report' }}
+              </button>
+            </div>
+          </form>
+
+          <!-- আজকের জমা দেওয়া EOD Report তালিকা -->
+          <div *ngIf="todayReports.length > 0" class="mt-4 pt-3 border-top">
+            <h6 class="fw-semibold">আজকের জমা দেওয়া End of Day Report</h6>
+            <ul class="list-group list-group-flush">
+              <li
+                *ngFor="let rep of todayReports"
+                class="list-group-item d-flex justify-content-between align-items-center px-0">
+                <div>
+                  <span class="fw-semibold">{{ rep.prioritiesCompleted }}</span>
+                  <small class="text-muted"> • {{ rep.workLocation }} • {{ rep.submittedAt | date:'hh:mm a' }}</small>
+                </div>
+                <span class="badge" [ngClass]="rep.synced ? 'bg-primary' : 'bg-warning text-dark'">
+                  {{ rep.synced ? 'Synced' : 'Offline Saved' }}
+                </span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>

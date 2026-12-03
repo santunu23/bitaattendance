@@ -5,6 +5,10 @@
 /tmp
 /out-tsc
 /bazel-out
+/.angular
+/.firebase
+/environments
+/assets
 
 # Node
 /node_modules

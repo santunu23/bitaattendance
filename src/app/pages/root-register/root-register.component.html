@@ -1,0 +1,104 @@
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-12 col-md-8 col-lg-6">
+      <div class="card shadow-sm border-0">
+        <div class="card-header bg-dark text-white py-3">
+          <h5 class="mb-0">Create Root User</h5>
+          <small class="text-light opacity-75">সহকর্মীর মাধ্যমে নতুন Root User অ্যাকাউন্ট তৈরি করুন</small>
+        </div>
+
+        <div class="card-body p-4">
+          <div *ngIf="successMessage" class="alert alert-success">
+            {{ successMessage }}
+          </div>
+          <div *ngIf="errorMessage" class="alert alert-danger">
+            {{ errorMessage }}
+          </div>
+
+          <form [formGroup]="registerForm" (ngSubmit)="onSubmit()">
+            <div class="mb-3">
+              <label for="email" class="form-label fw-semibold">1. Your Email *</label>
+              <input
+                type="email"
+                id="email"
+                class="form-control"
+                formControlName="email"
+                placeholder="rootuser@example.com"
+                [class.is-invalid]="registerForm.get('email')?.invalid && registerForm.get('email')?.touched">
+              <div class="invalid-feedback">সঠিক ইমেইল দিন।</div>
+            </div>
+
+            <div class="mb-3">
+              <label for="password" class="form-label fw-semibold">2. Password *</label>
+              <input
+                type="text"
+                id="password"
+                class="form-control"
+                formControlName="password"
+                placeholder="পাসওয়ার্ড লিখুন"
+                [class.is-invalid]="registerForm.get('password')?.invalid && registerForm.get('password')?.touched">
+              <div class="invalid-feedback">পাসওয়ার্ড কমপক্ষে ৪ অক্ষরের হতে হবে।</div>
+            </div>
+
+            <div class="mb-3">
+              <label for="fullName" class="form-label fw-semibold">3. Your Full Name *</label>
+              <input
+                type="text"
+                id="fullName"
+                class="form-control"
+                formControlName="fullName"
+                placeholder="পূর্ণ নাম লিখুন"
+                [class.is-invalid]="registerForm.get('fullName')?.invalid && registerForm.get('fullName')?.touched">
+              <div class="invalid-feedback">পূর্ণ নাম আবশ্যক।</div>
+            </div>
+
+            <div class="mb-3">
+              <label for="department" class="form-label fw-semibold">4. Department / Team *</label>
+              <select
+                id="department"
+                class="form-select"
+                formControlName="department"
+                [class.is-invalid]="registerForm.get('department')?.invalid && registerForm.get('department')?.touched">
+                <option value="" disabled selected>-- Select Department --</option>
+                <option *ngFor="let dept of departments" [value]="dept">{{ dept }}</option>
+              </select>
+              <div class="invalid-feedback">ডিপার্টমেন্ট সিলেক্ট করুন।</div>
+            </div>
+
+            <div class="mb-3">
+              <label for="designation" class="form-label fw-semibold">5. Your Designation / Job Title *</label>
+              <select
+                id="designation"
+                class="form-select"
+                formControlName="designation"
+                [class.is-invalid]="registerForm.get('designation')?.invalid && registerForm.get('designation')?.touched">
+                <option value="" disabled selected>-- Select Designation --</option>
+                <option *ngFor="let des of designations" [value]="des">{{ des }}</option>
+              </select>
+              <div class="invalid-feedback">পদবি সিলেক্ট করুন।</div>
+            </div>
+
+            <div class="mb-4">
+              <label for="area" class="form-label fw-semibold">6. Area *</label>
+              <select
+                id="area"
+                class="form-select"
+                formControlName="area"
+                [class.is-invalid]="registerForm.get('area')?.invalid && registerForm.get('area')?.touched">
+                <option value="" disabled selected>-- Select Area --</option>
+                <option *ngFor="let ar of areas" [value]="ar">{{ ar }}</option>
+              </select>
+              <div class="invalid-feedback">এরিয়া সিলেক্ট করুন।</div>
+            </div>
+
+            <div class="d-grid">
+              <button type="submit" class="btn btn-primary btn-lg" [disabled]="isSubmitting">
+                {{ isSubmitting ? 'Saving...' : 'Create Root User' }}
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

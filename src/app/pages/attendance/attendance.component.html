@@ -1,0 +1,78 @@
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-12 col-md-8 col-lg-6">
+
+      <!-- লগিন না থাকলে সতর্কবার্তা -->
+      <div *ngIf="!currentUser" class="alert alert-warning">
+        আপনি এখনো লগিন করেননি। Check-in / Check-out করতে আগে
+        <a routerLink="/login" class="alert-link">Login পেইজে</a> যান।
+      </div>
+
+      <div *ngIf="currentUser" class="card shadow-sm border-0">
+        <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center py-3">
+          <div>
+            <h5 class="mb-0">Check In / Check Out</h5>
+            <small class="text-light opacity-75">
+              {{ currentUser.fullName }} ({{ currentUser.username }}) • {{ currentUser.area }}
+            </small>
+          </div>
+          <span class="badge" [ngClass]="isOnline ? 'bg-success' : 'bg-secondary'">
+            {{ isOnline ? 'Online' : 'Offline' }}
+          </span>
+        </div>
+
+        <div class="card-body p-4">
+          <div *ngIf="statusMessage" class="alert alert-success py-2 small">
+            {{ statusMessage }}
+          </div>
+          <div *ngIf="errorMessage" class="alert alert-danger py-2 small">
+            {{ errorMessage }}
+          </div>
+
+          <div class="d-grid gap-2 d-sm-flex justify-content-sm-center mb-4">
+            <button
+              type="button"
+              class="btn btn-success btn-lg flex-fill"
+              [disabled]="isSubmitting"
+              (click)="markAttendance('check_in')">
+              Check In
+            </button>
+            <button
+              type="button"
+              class="btn btn-danger btn-lg flex-fill"
+              [disabled]="isSubmitting"
+              (click)="markAttendance('check_out')">
+              Check Out
+            </button>
+          </div>
+
+          <h6 class="fw-semibold border-bottom pb-2">আজকের রেকর্ড</h6>
+          <div *ngIf="todayLogs.length === 0" class="text-muted small py-2">
+            আজকের কোনো Check-in / Check-out রেকর্ড নেই।
+          </div>
+
+          <ul class="list-group list-group-flush" *ngIf="todayLogs.length > 0">
+            <li
+              *ngFor="let log of todayLogs"
+              class="list-group-item d-flex justify-content-between align-items-center px-0">
+              <div>
+                <span
+                  class="badge me-2"
+                  [ngClass]="log.type === 'check_in' ? 'bg-success' : 'bg-danger'">
+                  {{ log.type === 'check_in' ? 'Check In' : 'Check Out' }}
+                </span>
+                <small class="text-muted">{{ log.timestamp | date:'hh:mm:ss a' }}</small>
+              </div>
+              <span
+                class="badge"
+                [ngClass]="log.synced ? 'bg-primary' : 'bg-warning text-dark'">
+                {{ log.synced ? 'Synced' : 'Pending' }}
+              </span>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>

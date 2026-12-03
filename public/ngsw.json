@@ -1,0 +1,83 @@
+{
+  "configVersion": 1,
+  "timestamp": 1796281640970,
+  "index": "/index.html",
+  "assetGroups": [
+    {
+      "name": "earn_bitaapp",
+      "installMode": "prefetch",
+      "updateMode": "prefetch",
+      "cacheQueryOptions": {
+        "ignoreVary": true
+      },
+      "urls": [
+        "/favicon.ico",
+        "/index.html",
+        "/main.6edfcad2d3dd5d69.js",
+        "/manifest.webmanifest",
+        "/polyfills.99b6fa301b7f51b9.js",
+        "/runtime.58755802f2ba41e0.js",
+        "/scripts.42640bc449a5751d.js",
+        "/styles.68b26a7d7f037b91.css"
+      ],
+      "patterns": []
+    },
+    {
+      "name": "assets",
+      "installMode": "lazy",
+      "updateMode": "prefetch",
+      "cacheQueryOptions": {
+        "ignoreVary": true
+      },
+      "urls": [
+        "/assets/icons/icon-128x128.png",
+        "/assets/icons/icon-144x144.png",
+        "/assets/icons/icon-152x152.png",
+        "/assets/icons/icon-192x192.png",
+        "/assets/icons/icon-384x384.png",
+        "/assets/icons/icon-512x512.png",
+        "/assets/icons/icon-72x72.png",
+        "/assets/icons/icon-96x96.png"
+      ],
+      "patterns": []
+    }
+  ],
+  "dataGroups": [],
+  "hashTable": {
+    "/assets/icons/icon-128x128.png": "835962240e7fc14cdb5942d3ee657e0e926b7c0d",
+    "/assets/icons/icon-144x144.png": "1a12b8e12ab2b67f9c65e245ae242f0b1035e0b4",
+    "/assets/icons/icon-152x152.png": "2074c040ff404bf61aff11a525c2bc2c0f3ce710",
+    "/assets/icons/icon-192x192.png": "e875b0babb3114643c2f2527a87272a93a624f9f",
+    "/assets/icons/icon-384x384.png": "d21bedcef94459cdaae779c457769b890a039863",
+    "/assets/icons/icon-512x512.png": "35cd35abb121b64fcf31749a1cfc2c8f51e709d2",
+    "/assets/icons/icon-72x72.png": "b1e6532efc738a87204129ad42ed22d58ca0b4a9",
+    "/assets/icons/icon-96x96.png": "d0dede7bc319357488aa0b1b45d1f66153ccaa55",
+    "/favicon.ico": "22f6a4a3bcaafafb0254e0f2fa4ceb89e505e8b2",
+    "/index.html": "d3b56ffdf128a5d2eee95fcee4c94d4c43361711",
+    "/main.6edfcad2d3dd5d69.js": "61302c522be9184b6b4f027f64ca8e6d81d3bc62",
+    "/manifest.webmanifest": "45c4b0e5edcad0ca9cfb1c0549db84837078a3dd",
+    "/polyfills.99b6fa301b7f51b9.js": "40d0cac1bbc6b87ae8fdd3b1f027d9832992108b",
+    "/runtime.58755802f2ba41e0.js": "aab3dfd3a4ef9d5e48b0ea8b848ba77c8fd4bfee",
+    "/scripts.42640bc449a5751d.js": "bb8c90e22699e051e4a669370c0d9c7d00f3210d",
+    "/styles.68b26a7d7f037b91.css": "dd11ee0b39be1788805a9cf630260c1bfd523114"
+  },
+  "navigationUrls": [
+    {
+      "positive": true,
+      "regex": "^\\/.*$"
+    },
+    {
+      "positive": false,
+      "regex": "^\\/(?:.+\\/)?[^/]*\\.[^/]*$"
+    },
+    {
+      "positive": false,
+      "regex": "^\\/(?:.+\\/)?[^/]*__[^/]*$"
+    },
+    {
+      "positive": false,
+      "regex": "^\\/(?:.+\\/)?[^/]*__[^/]*\\/.*$"
+    }
+  ],
+  "navigationRequestStrategy": "performance"
+}

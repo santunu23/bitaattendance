@@ -1,0 +1,167 @@
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-12 col-lg-8">
+
+      <div *ngIf="!currentUser" class="alert alert-warning">
+        Morning Report জমা দিতে আগে <a routerLink="/login" class="alert-link">Login</a> করুন।
+      </div>
+      <div *ngIf="hasAlreadySubmittedMorning" class="alert alert-info py-2 small">
+        আজকের Morning Report ইতিমধ্যে জমা দেওয়া হয়েছে। দিনে একাধিকবার Morning Report জমা দেওয়া যাবে না।
+      </div>
+
+      <div *ngIf="currentUser" class="card shadow-sm border-0">
+        <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center py-3">
+          <div>
+            <h5 class="mb-0">Morning Report</h5>
+            <small class="text-light opacity-75">
+              {{ currentUser.fullName }} • {{ currentUser.department }} • {{ currentUser.designation }} • {{ currentUser.area }}
+            </small>
+          </div>
+          <span class="badge" [ngClass]="isOnline ? 'bg-success' : 'bg-secondary'">
+            {{ isOnline ? 'Online' : 'Offline' }}
+          </span>
+        </div>
+
+        <div class="card-body p-4">
+          <div class="alert alert-light border py-2 small mb-3">
+            <!-- <strong>Auto from IndexedDB:</strong> -->
+            Name, Department, Designation, Area এবং Check-in Start Time
+            <span *ngIf="checkInTime">({{ checkInTime | date:'hh:mm:ss a' }})</span>
+            <span *ngIf="!checkInTime" class="text-warning-emphasis">(আজকের Check-in পাওয়া যায়নি—সাবমিট টাইম নেওয়া হবে)</span>
+            সাবমিটের সময় স্বয়ংক্রিয়ভাবে যুক্ত হবে।
+          </div>
+
+          <div *ngIf="successMessage" class="alert alert-success py-2 small">
+            {{ successMessage }}
+          </div>
+          <div *ngIf="errorMessage" class="alert alert-danger py-2 small">
+            {{ errorMessage }}
+          </div>
+
+          <form [formGroup]="reportForm" (ngSubmit)="onSubmit()">
+            <!-- 4) Today's work status -->
+            <div class="mb-3">
+              <label for="workStatus" class="form-label fw-semibold">Today's work status(আজকের কাজের অবস্থা) *</label>
+              <select
+                id="workStatus"
+                class="form-select"
+                formControlName="workStatus"
+                [class.is-invalid]="reportForm.get('workStatus')?.invalid && reportForm.get('workStatus')?.touched">
+                <option value="" disabled selected>-- Select Work Status --</option>
+                <option *ngFor="let st of workStatusOptions" [value]="st">{{ st }}</option>
+              </select>
+              <div class="invalid-feedback">Today's work status সিলেক্ট করুন।</div> 
+            </div>
+
+            <!-- 6) Where are you working from today? -->
+            <div class="mb-3">
+              <label for="workLocation" class="form-label fw-semibold">Where are you starting work today?(আজ আপনি কোথা থেকে কাজ শুরু করছেন?) *</label>
+              <select
+                id="workLocation"
+                class="form-select"
+                formControlName="workLocation"
+                [class.is-invalid]="reportForm.get('workLocation')?.invalid && reportForm.get('workLocation')?.touched">
+                <option value="" disabled selected>-- Select Working Location --</option>
+                <option *ngFor="let loc of workLocationOptions" [value]="loc">{{ loc }}</option>
+              </select>
+              <div class="invalid-feedback">আজ কোথা থেকে কাজ করছেন তা সিলেক্ট করুন।</div>
+            </div>
+
+            <!-- 8) Any health concern that affects your work today? -->
+            <div class="mb-3">
+              <label for="healthConcern" class="form-label fw-semibold">Any health concern that affects your work today?(optional)(আজকের কাজে প্রভাব ফেলে এমন কোনো স্বাস্থ্যগত সমস্যা আছে কি? (ঐচ্ছিক)) *</label>
+              <select
+                id="healthConcern"
+                class="form-select"
+                formControlName="healthConcern"
+                [class.is-invalid]="reportForm.get('healthConcern')?.invalid && reportForm.get('healthConcern')?.touched">
+                <option value="" disabled selected>-- Select --</option>
+                <option *ngFor="let opt of yesNoOptions" [value]="opt">{{ opt }}</option>
+              </select>
+              <div class="invalid-feedback">এই অপশনটি সিলেক্ট করুন।</div>
+            </div>
+
+            <!-- 9) Your top priorities for today (3 points long text) -->
+            <div class="mb-3">
+              <label for="topPriorities" class="form-label fw-semibold">Your top priorities for today(আজকের জন্য আপনার প্রধান কাজগুলো কী কী?) (৩টি পয়েন্ট লিখুন) *</label>
+              <textarea
+                id="topPriorities"
+                rows="4"
+                class="form-control"
+                formControlName="topPriorities"
+                placeholder="১. প্রথম কাজ&#10;২. দ্বিতীয় কাজ&#10;৩. তৃতীয় কাজ"
+                [class.is-invalid]="reportForm.get('topPriorities')?.invalid && reportForm.get('topPriorities')?.touched"></textarea>
+              <div class="invalid-feedback">আজকের প্রধান কাজ/পয়েন্টগুলো লিখুন।</div>
+            </div>
+
+            <!-- 10) Do you have any blockers or need support? -->
+            <div class="mb-3">
+              <label for="hasBlockers" class="form-label fw-semibold">Do you have any blockers or need support?(optional)(আপনার কাজে কোন ধরণের সাহায্যের প্রয়োজন আছে কি?) *</label>
+              <select
+                id="hasBlockers"
+                class="form-select"
+                formControlName="hasBlockers"
+                [class.is-invalid]="reportForm.get('hasBlockers')?.invalid && reportForm.get('hasBlockers')?.touched">
+                <option value="" disabled selected>-- Select --</option>
+                <option *ngFor="let opt of yesNoOptions" [value]="opt">{{ opt }}</option>
+              </select>
+              <div class="invalid-feedback">এই অপশনটি সিলেক্ট করুন।</div>
+            </div>
+
+            <!-- 11) Any safety or security concern to report? -->   
+            <div class="mb-3">
+              <label for="safetyConcern" class="form-label fw-semibold">Any safety or security concern to report?(optional)(কোনো নিরাপত্তা বা সুরক্ষাজনিত উদ্বেগ আছে কি?) *</label>
+              <select
+                id="safetyConcern"
+                class="form-select"
+                formControlName="safetyConcern"
+                [class.is-invalid]="reportForm.get('safetyConcern')?.invalid && reportForm.get('safetyConcern')?.touched">
+                <option value="" disabled selected>-- Select --</option>
+                <option *ngFor="let opt of yesNoOptions" [value]="opt">{{ opt }}</option>
+              </select>
+              <div class="invalid-feedback">এই অপশনটি সিলেক্ট করুন।</div>
+            </div>
+
+            <!-- 12) Anything else to share with your supervisor? -->
+            <div class="mb-4">
+              <label for="supervisorNote" class="form-label fw-semibold">Anything else to share with your supervisor?(optional)(সুপারভাইজারের সাথে শেয়ার করার মতো কোনো পয়েন্ট আছে কি?)</label>
+              <textarea
+                id="supervisorNote"
+                rows="3"
+                class="form-control"
+                formControlName="supervisorNote"
+                placeholder="সুপারভাইজারের সাথে শেয়ার করার মতো কোনো পয়েন্ট থাকলে এখানে লিখুন..."></textarea>
+            </div>
+
+            <div class="d-grid">
+              <button type="submit"
+                class="btn btn-primary btn-lg"
+                [disabled]="!canSubmitMorningReport">
+                {{ hasAlreadySubmittedMorning ? 'Morning Report Submitted' : (isSubmitting ? 'Submitting...' : 'Submit Morning Report') }}
+              </button>
+            </div>
+          </form>
+
+          <!-- আজকের জমা দেওয়া Morning Report তালিকা -->
+          <div *ngIf="todayReports.length > 0" class="mt-4 pt-3 border-top">
+            <h6 class="fw-semibold">আজকের জমা দেওয়া Morning Report</h6>
+            <ul class="list-group list-group-flush">
+              <li
+                *ngFor="let rep of todayReports"
+                class="list-group-item d-flex justify-content-between align-items-center px-0">
+                <div>
+                  <span class="fw-semibold">{{ rep.workStatus }}</span>
+                  <small class="text-muted"> • {{ rep.workLocation }} • {{ rep.submittedAt | date:'hh:mm a' }}</small>
+                </div>
+                <span class="badge" [ngClass]="rep.synced ? 'bg-primary' : 'bg-warning text-dark'">
+                  {{ rep.synced ? 'Synced' : 'Offline Saved' }}
+                </span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
